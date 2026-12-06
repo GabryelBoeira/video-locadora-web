@@ -43,16 +43,21 @@ cd notification-service && ./gradlew bootRun
 
 ### Everything in Docker (single compose)
 
-```bash
-cd docker && docker compose -f docker-compose-full.yml up -d --build
+The whole stack is built and started from one compose file (`docker/docker-compose-full.yml`), which includes all three apps. The root `run.sh` is the entry point — it delegates to `docker/build-and-docker.sh` so paths and env files keep working:
 
-# Or via script
-docker/build-and-docker.sh full        # infra + all apps
-docker/build-and-docker.sh             # rebuild only the apps
-docker/build-and-docker.sh bff         # rebuild specific services
+```bash
+./run.sh full     # from the project root: infra + all apps (build)
+./run.sh          # rebuild only the apps (infra already up)
+./run.sh bff      # rebuild a specific service
+
+# Equivalent, run from docker/
+cd docker && docker compose -f docker-compose-full.yml up -d --build
+docker/build-and-docker.sh full
 ```
 
 `docker/docker-compose-full.yml` starts the infrastructure plus video-locadora, bff and notification-service, each built from its own project `Dockerfile`. Infra variables come from `docker/.env`; each app reads its own env file: `docker/.env-video-locadora`, `docker/.env-bff`, `docker/.env-notification-service`.
+
+> Always bring the apps up through the full compose (`./run.sh`), never per project — the compose uses fixed `container_name`s, so mixing a single-project run with the full compose causes `container name is already in use` conflicts.
 
 ### Infrastructure Services
 
