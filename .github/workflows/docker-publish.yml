@@ -53,3 +53,15 @@ jobs:
           push: true
           tags: ${{ steps.meta.outputs.tags }}
           labels: ${{ steps.meta.outputs.labels }}
+
+      # Grava a descrição do repositório no Docker Hub, pra identificar o projeto na listagem.
+      # continue-on-error: a API de descrição pode exigir senha da conta (não o token);
+      # se falhar, o push das imagens acima nao e afetado.
+      - name: Atualiza a descrição no Docker Hub
+        continue-on-error: true
+        uses: peter-evans/dockerhub-description@v4
+        with:
+          username: ${{ secrets.DOCKERHUB_USERNAME }}
+          password: ${{ secrets.DOCKERHUB_TOKEN }}
+          repository: ${{ secrets.DOCKERHUB_USERNAME }}/${{ matrix.image }}
+          short-description: "Projeto video-locadora-web · ${{ matrix.context }} (publicado via GitHub Actions)"
