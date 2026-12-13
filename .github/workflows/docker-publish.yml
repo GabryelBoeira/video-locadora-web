@@ -1,11 +1,12 @@
 name: Docker Publish
 
-# Builda e publica as imagens das três aplicações no Docker Hub.
+# Builda e publica as imagens das três aplicações no Docker Hub e no
+# GitHub Container Registry (ghcr.io).
 # - push na main         -> tag latest
 # - tag de release v*    -> versão (ex.: v1.3.0 -> 1.3.0 e 1.3)
 # - branch release/*     -> imagem de teste (ex.: release-v1.4.0), sem mexer no latest/versão
-# Usa os secrets DOCKERHUB_USERNAME e DOCKERHUB_TOKEN
-# (Settings > Secrets and variables > Actions).
+# Docker Hub usa os secrets DOCKERHUB_USERNAME e DOCKERHUB_TOKEN
+# (Settings > Secrets and variables > Actions); o ghcr.io usa o GITHUB_TOKEN automatico.
 on:
   push:
     branches: [ main, 'release/**' ]
@@ -16,6 +17,9 @@ jobs:
   publish:
     name: ${{ matrix.image }}
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write   # necessario para publicar no ghcr.io via GITHUB_TOKEN
     strategy:
       fail-fast: false
       max-parallel: 1   # um build por vez, para nao estourar o rate limit (429) do Maven Central/Gradle
@@ -39,11 +43,20 @@ jobs:
           username: ${{ secrets.DOCKERHUB_USERNAME }}
           password: ${{ secrets.DOCKERHUB_TOKEN }}
 
+      - name: Login no GitHub Container Registry
+        uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
       - name: Define as tags da imagem
         id: meta
         uses: docker/metadata-action@v5
         with:
-          images: ${{ secrets.DOCKERHUB_USERNAME }}/${{ matrix.image }}
+          images: |
+            ${{ secrets.DOCKERHUB_USERNAME }}/${{ matrix.image }}
+            ghcr.io/gabryelboeira/${{ matrix.image }}
           tags: |
             type=raw,value=latest,enable={{is_default_branch}}
             type=semver,pattern={{version}}
