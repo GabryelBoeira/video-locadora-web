@@ -21,11 +21,11 @@ jobs:
       matrix:
         include:
           - context: video-locadora
-            image: videolocadora
+            image: videolocadora-api
           - context: bff
-            image: bff
+            image: videolocadora-bff
           - context: notification-service
-            image: notification-service
+            image: videolocadora-notification
     steps:
       - uses: actions/checkout@v4
 
