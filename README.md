@@ -3,6 +3,7 @@
 [![Build](https://github.com/GabryelBoeira/video-locadora-web/actions/workflows/build.yml/badge.svg)](https://github.com/GabryelBoeira/video-locadora-web/actions/workflows/build.yml)
 [![Docker Publish](https://github.com/GabryelBoeira/video-locadora-web/actions/workflows/docker-publish.yml/badge.svg)](https://github.com/GabryelBoeira/video-locadora-web/actions/workflows/docker-publish.yml)
 
+
 Sistema web para gestão de uma vídeo locadora, desenvolvido como uma refatoração de um projeto original criado no final de 2017.  
 A proposta desta versão é servir como uma evolução técnica e arquitetural do sistema anterior, aplicando práticas mais atuais com **Java**, **Spring Boot** e um ecossistema moderno de desenvolvimento e deploy.
 
